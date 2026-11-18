@@ -338,79 +338,93 @@ def run_streamlit_app():
                     "base_freeflow_min": seg.get("base_freeflow_min", 4.0)
                 })
 
-        # Add Road Segments as colored lines
-        for seg in segment_metrics:
-            t_mult = seg["traffic_multiplier"]
-            if t_mult <= 1.15:
-                line_color = "#2ecc71" # Green
-                status_txt = "Free Flow"
-            elif t_mult <= 1.6:
-                line_color = "#f39c12" # Orange
-                status_txt = "Moderate Traffic"
-            else:
-                line_color = "#e74c3c" # Red bottleneck
-                status_txt = "Severe Bottleneck"
+        # Version-adaptive Plotly Map adapter (Plotly 6+ uses Scattermap/map, Plotly <6 uses Scattermapbox/mapbox)
+        has_scattermap = hasattr(go, "Scattermap")
+        ScatterMap = go.Scattermap if has_scattermap else getattr(go, "Scattermapbox", None)
+        map_layout_key = "map" if has_scattermap else "mapbox"
 
-            map_fig.add_trace(go.Scattermapbox(
-                lon=[seg["from_lon"], seg["to_lon"]],
-                lat=[seg["from_lat"], seg["to_lat"]],
-                mode="lines",
-                line=dict(width=5.5, color=line_color),
+        if ScatterMap is not None:
+            # Add Road Segments as colored lines
+            for seg in segment_metrics:
+                t_mult = seg["traffic_multiplier"]
+                if t_mult <= 1.15:
+                    line_color = "#2ecc71" # Green
+                    status_txt = "Free Flow"
+                elif t_mult <= 1.6:
+                    line_color = "#f39c12" # Orange
+                    status_txt = "Moderate Traffic"
+                else:
+                    line_color = "#e74c3c" # Red bottleneck
+                    status_txt = "Severe Bottleneck"
+
+                map_fig.add_trace(ScatterMap(
+                    lon=[seg["from_lon"], seg["to_lon"]],
+                    lat=[seg["from_lat"], seg["to_lat"]],
+                    mode="lines",
+                    line=dict(width=5.5, color=line_color),
+                    hoverinfo="text",
+                    text=f"<b>Segment:</b> {seg['from_name']} → {seg['to_name']}<br><b>Traffic:</b> {t_mult:.1f}x ({status_txt})<br><b>Base Time:</b> {seg['base_freeflow_min']} min",
+                    showlegend=False
+                ))
+
+            # Add Stations as interactive nodes
+            st_lats = [st["lat"] for st in res["station_metrics"]]
+            st_lons = [st["lon"] for st in res["station_metrics"]]
+            st_names = [st["station_name"] for st in res["station_metrics"]]
+            st_boarded = [st["total_boarded"] for st in res["station_metrics"]]
+            st_denied = [st["total_denied"] for st in res["station_metrics"]]
+            st_rates = [st["arrival_rate_per_min"] for st in res["station_metrics"]]
+            st_waits = [st["avg_wait_min"] for st in res["station_metrics"]]
+
+            node_sizes = [max(12, min(32, int(r * 1.6))) for r in st_rates]
+            node_colors = [
+                "#e74c3c" if d > 100 else ("#f39c12" if d > 0 else "#27ae60") 
+                for d in st_denied
+            ]
+
+            hover_texts = [
+                f"<b>{name}</b><br>"
+                f"• Passenger Demand: {rate:.1f} pax/min<br>"
+                f"• Total Boarded: {boarded:,}<br>"
+                f"• Denied Boardings: {denied:,}<br>"
+                f"• Avg Wait Time: {wait:.1f} min"
+                for name, rate, boarded, denied, wait in zip(st_names, st_rates, st_boarded, st_denied, st_waits)
+            ]
+
+            map_fig.add_trace(ScatterMap(
+                lat=st_lats,
+                lon=st_lons,
+                mode="markers+text",
+                marker=dict(
+                    size=node_sizes,
+                    color=node_colors,
+                    opacity=0.9
+                ),
+                text=[f"[{st['station_id']}] {st['station_name'].split('(')[0]}" for st in res["station_metrics"]],
+                textposition="top right",
                 hoverinfo="text",
-                text=f"<b>Segment:</b> {seg['from_name']} → {seg['to_name']}<br><b>Traffic:</b> {t_mult:.1f}x ({status_txt})<br><b>Base Time:</b> {seg['base_freeflow_min']} min",
+                hovertext=hover_texts,
                 showlegend=False
             ))
 
-        # Add Stations as interactive nodes
-        st_lats = [st["lat"] for st in res["station_metrics"]]
-        st_lons = [st["lon"] for st in res["station_metrics"]]
-        st_names = [st["station_name"] for st in res["station_metrics"]]
-        st_boarded = [st["total_boarded"] for st in res["station_metrics"]]
-        st_denied = [st["total_denied"] for st in res["station_metrics"]]
-        st_rates = [st["arrival_rate_per_min"] for st in res["station_metrics"]]
-        st_waits = [st["avg_wait_min"] for st in res["station_metrics"]]
-
-        node_sizes = [max(12, min(32, int(r * 1.6))) for r in st_rates]
-        node_colors = [
-            "#e74c3c" if d > 100 else ("#f39c12" if d > 0 else "#27ae60") 
-            for d in st_denied
-        ]
-
-        hover_texts = [
-            f"<b>{name}</b><br>"
-            f"• Passenger Demand: {rate:.1f} pax/min<br>"
-            f"• Total Boarded: {boarded:,}<br>"
-            f"• Denied Boardings: {denied:,}<br>"
-            f"• Avg Wait Time: {wait:.1f} min"
-            for name, rate, boarded, denied, wait in zip(st_names, st_rates, st_boarded, st_denied, st_waits)
-        ]
-
-        map_fig.add_trace(go.Scattermapbox(
-            lat=st_lats,
-            lon=st_lons,
-            mode="markers+text",
-            marker=dict(
-                size=node_sizes,
-                color=node_colors,
-                opacity=0.9
-            ),
-            text=[f"[{st['station_id']}] {st['station_name'].split('(')[0]}" for st in res["station_metrics"]],
-            textposition="top right",
-            hoverinfo="text",
-            hovertext=hover_texts,
-            showlegend=False
-        ))
-
-        map_fig.update_layout(
-            mapbox=dict(
-                style="carto-positron",
-                center=dict(lat=41.7505, lon=-87.6450),
-                zoom=11.6
-            ),
-            margin=dict(l=0, r=0, t=10, b=0),
-            height=500
-        )
-        st.plotly_chart(map_fig, use_container_width=True)
+            layout_dict = {
+                map_layout_key: dict(
+                    style="carto-positron",
+                    center=dict(lat=41.7505, lon=-87.6450),
+                    zoom=11.6
+                ),
+                "margin": dict(l=0, r=0, t=10, b=0),
+                "height": 500
+            }
+            map_fig.update_layout(**layout_dict)
+            st.plotly_chart(map_fig, use_container_width=True)
+        else:
+            # Fallback to streamlit native map
+            map_df = pd.DataFrame([
+                {"lat": s["lat"], "lon": s["lon"], "station": s["station_name"]} 
+                for s in res["station_metrics"]
+            ])
+            st.map(map_df, zoom=11)
 
         # Visual Plot 2: Time-Space Trajectory (The classic transit diagram to show bus bunching)
         st.write("#### ⏱️ Time-Space Trajectory Diagram (Bus Bunching Visualization)")
