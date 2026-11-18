@@ -1,0 +1,72 @@
+{
+  "calibrated_parameters": {
+    "word_of_mouth_gain": 0.053,
+    "breakdown_rate": 0.035,
+    "passenger_churn_base": 0.045
+  },
+  "calibration_metrics": {
+    "sample_size": 72,
+    "rmse": 1741655.88,
+    "mape_pct": 6.54,
+    "theil_u": 0.0416
+  },
+  "validation_metrics": {
+    "sample_size": 57,
+    "rmse": 1166461.45,
+    "mape_pct": 6.69,
+    "theil_u": 0.0399
+  },
+  "overall_metrics": {
+    "sample_size": 153,
+    "rmse": 1593982.23,
+    "mape_pct": 7.66,
+    "theil_u": 0.0458
+  },
+  "recent_sync_sample": [
+    {
+      "date": "2026-05-01",
+      "regime": "validation",
+      "observed_upt": 18196845.0,
+      "predicted_upt": 17552524.5,
+      "observed_voms": 1556.0,
+      "predicted_voms": 1560.3,
+      "error_pct": 3.54
+    },
+    {
+      "date": "2026-06-01",
+      "regime": "validation",
+      "observed_upt": 17320830.0,
+      "predicted_upt": 17864582.3,
+      "observed_voms": 1540.0,
+      "predicted_voms": 1556.2,
+      "error_pct": 3.14
+    },
+    {
+      "date": "2026-07-01",
+      "regime": "validation",
+      "observed_upt": 17391372.0,
+      "predicted_upt": 16981034.5,
+      "observed_voms": 1520.0,
+      "predicted_voms": 1540.4,
+      "error_pct": 2.36
+    },
+    {
+      "date": "2026-08-01",
+      "regime": "validation",
+      "observed_upt": 17454068.0,
+      "predicted_upt": 17043043.3,
+      "observed_voms": 1534.0,
+      "predicted_voms": 1520.6,
+      "error_pct": 2.35
+    },
+    {
+      "date": "2026-09-01",
+      "regime": "validation",
+      "observed_upt": 18391806.0,
+      "predicted_upt": 17092409.2,
+      "observed_voms": 1531.0,
+      "predicted_voms": 1533.9,
+      "error_pct": 7.07
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+# Policy Scenarios and Stress Tests for CTA Transit Digital Twin
+scenarios:
+  baseline:
+    name: "Baseline Business As Usual (BAU)"
+    description: "Standard operating policy maintaining current fare, replacement schedule, and service frequency."
+    overrides: {}
+
+  S1_fleet_expansion:
+    name: "Policy S1: Aggressive Fleet & Frequency Expansion"
+    description: "Increase capital procurement budget to expand fleet by 15%, aiming to reduce headways and passenger crowding."
+    overrides:
+      reinvestment_fraction: 0.35
+      buses_on_order_boost: 50.0
+
+  S2_headway_optimization:
+    name: "Policy S2: Headway Optimization & Service Level Boost"
+    description: "Shift vehicle scheduling to increase service hours per bus during peak congestion, improving frequency."
+    overrides:
+      monthly_revenue_hours_per_bus: 340.0
+      operating_cost_per_vrh: 132.0 # Slight overtime wage premium
+
+  S3_fare_restructuring:
+    name: "Policy S3: Targeted Fare Reduction & Subsidy Model"
+    description: "Reduce average fare by 20% to stimulate ridership recovery, supported by municipal operational subsidy."
+    overrides:
+      fare_per_trip: 1.80
+      operational_subsidy_per_month: 8000000.0
+
+  S4_maintenance_resilience:
+    name: "Policy S4: Proactive Maintenance & Fast Turnaround"
+    description: "Invest in depot maintenance capacity, cutting repair turnaround delay in half and reducing breakdowns."
+    overrides:
+      repair_delay: 0.50
+      breakdown_rate: 0.025
+      operating_cost_per_vrh: 130.0
+
+stress_tests:
+  fuel_shock:
+    name: "Stress Test: 35% Operating Cost Surge (Fuel/Energy Crisis)"
+    description: "Exogenous 35% inflation spike in energy and maintenance operating costs."
+    overrides:
+      operating_cost_per_vrh: 168.75
+
+  demand_shock:
+    name: "Stress Test: Severe Demand Shock (-40% Exogenous Drop)"
+    description: "External shock (e.g. remote work shift or epidemic) causing 40% immediate passenger attrition."
+    overrides:
+      passenger_attrition_multiplier: 1.40
+
+  subsidy_freeze:
+    name: "Stress Test: Subsidy Cut & Financial Reserve Depletion"
+    description: "Zero external municipal subsidy combined with strict balanced-budget requirement."
+    overrides:
+      operational_subsidy_per_month: 0.0
+      reinvestment_fraction: 0.05

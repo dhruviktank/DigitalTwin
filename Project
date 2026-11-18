@@ -1,0 +1,87 @@
+# Urban Bus Transit Digital Twin (Chicago CTA Case)
+## System Dynamics Modeling, Historical Calibration & Scenario Decision Support
+
+**DA-IICT Academic & Research Project**  
+**Team Members:** Dhruvik Tank & Parth  
+**Dataset:** US National Transit Database (NTD) — Chicago Transit Authority (Agency ID #50066, MB-DO)  
+**Historical Period:** 153 continuous months (January 2014 – September 2026)
+
+---
+
+## 🚀 Quick Start Guide
+
+### 1. Project Directory Structure
+```
+DigitalTwin/
+├── data/
+│   ├── raw/                  # Unmodified NTD Excel monthly ridership releases
+│   ├── clean/                # Cleaned, standardized monthly time-series CSV
+│   └── clean_cta_data.py     # Reproducible extraction script (pure Python stdlib)
+├── model/
+│   ├── transit_model.py      # Core 4-subsystem System Dynamics model (Euler dt=0.25)
+│   └── README.md             # Vensim PLE / PySD integration notes
+├── twin/
+│   ├── replay_engine.py      # Replay loop, stock synchronization & parameter calibration
+│   └── twin_metrics.json     # Empirical evaluation metrics (RMSE, MAPE, Theil's U)
+├── configs/
+│   ├── baseline.yaml         # Calibrated baseline parameter configuration
+│   └── scenarios.yaml        # Policy interventions (S1-S4) and economic stress tests
+├── dashboard/
+│   └── app.py                # Interactive Streamlit Digital Twin Dashboard & Policy Lab
+├── docs/
+│   ├── VARIABLE_LIST.md      # Variable dictionary, units, equations & loop taxonomy
+│   ├── CLD_and_Stock_Flow.md # Causal Loop Diagram (R1, R2, B1, B2, B3) & Stock-Flow logic
+│   └── assumptions_log.xlsx  # Complete 25-parameter audit spreadsheet with confidence ranks
+└── Project                   # Active project roadmap and phase checklist
+```
+
+---
+
+## 🛠️ Step-by-Step Execution
+
+### Step 1: Extract & Clean Empirical Data
+Extracts 153 continuous months of CTA Motorbus data across UPT (ridership), VRM (miles), VRKM (km), VRH (revenue hours), and VOMS (peak fleet in service):
+```bash
+python3 data/clean_cta_data.py
+```
+*Output:* `data/clean/cta_bus_monthly_2014_2026.csv`
+
+### Step 2: Validate the System Dynamics Model
+Run unit consistency checks and extreme-condition tests (zero fleet, infinite demand, zero revenue):
+```bash
+python3 model/transit_model.py
+```
+
+### Step 3: Run the Digital Twin Replay Engine
+Calibrates uncertain behavioral parameters on the pre-COVID baseline (2014–2019) and evaluates predictive accuracy on the held-out validation dataset (2022–2026):
+```bash
+python3 twin/replay_engine.py
+```
+
+**Key Empirical Verification Results:**
+- **Calibration MAPE (2014–2019, 72 months):** `6.54%`
+- **Held-Out Validation MAPE (2022–2026, 57 months):** `6.69%`
+- **Theil Inequality Statistic ($U$):** `0.0399` (Values $< 0.10$ indicate superior dynamic fit)
+
+### Step 4: Launch the Interactive Dashboard
+```bash
+streamlit run dashboard/app.py
+```
+*Features:*
+- Side-by-side policy comparisons across 48-month forward horizons.
+- Live sensitivity sliders for fare elasticity, maintenance turnaround delays, and word-of-mouth referral gains.
+- Interactive visualization of historical observations versus digital twin 1-step ahead state replay.
+
+---
+
+## 👥 Responsibility Division & Phase Roadmap
+
+| Phase | Milestone | Primary Owner | Deliverables | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| **Kickoff** | City Selection & Empirical Data Verification | Dhruvik & Parth | Chicago CTA (153 months of continuous NTD MB-DO data) | ✅ Complete |
+| **Phase 1** | Data Cleaning & Variable/CLD Specification | Dhruvik | `clean_cta_data.py`, `VARIABLE_LIST.md`, `CLD_and_Stock_Flow.md` | ✅ Complete |
+| **Phase 2** | SD Layered Architecture & Extreme Tests | Parth | `transit_model.py` (Passengers, Fleet, Quality, Finance) | ✅ Complete |
+| **Phase 3** | Calibration & Held-Out Validation | Dhruvik | `replay_engine.py`, RMSE/MAPE/Theil metrics verification | ✅ Complete |
+| **Phase 4** | Scenarios & Stress Tests (S1–S4) | Parth | `configs/scenarios.yaml`, sensitivity comparison tables | ✅ Scaffolding Ready |
+| **Phase 5** | Replay Loop & Interactive Dashboard | Dhruvik & Parth | `dashboard/app.py` Streamlit application | ✅ Initial Build Ready |
+| **Final** | Project Report & Live Demonstration | Dhruvik & Parth | Comprehensive report, limitations audit, and live walkthrough | Pending Final Submission |

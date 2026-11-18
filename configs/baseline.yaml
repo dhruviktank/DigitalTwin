@@ -1,0 +1,41 @@
+# Baseline Simulation Configuration for Chicago CTA Bus Digital Twin
+simulation:
+  time_unit: "month"
+  dt: 0.25                 # Simulation time step (1 week approx)
+  saveper: 1.0             # Output recording step (1 month)
+  start_year: 2014
+  start_month: 1
+  horizon_months: 72       # Calibration horizon (pre-COVID 2014-2019)
+  full_horizon_months: 153 # Total observed months (2014-2026)
+
+initial_conditions:
+  # Baseline values derived from CTA NTD MB-DO January 2014 data
+  regular_passengers: 20556420.0     # Initial monthly trips (UPT)
+  buses_in_service: 1533.0          # Initial peak vehicles operated (VOMS)
+  buses_under_maintenance: 250.0    # Reserve/maintenance fleet (~14% maintenance spare)
+  buses_on_order: 100.0             # Typical procurement pipeline
+  financial_reserve: 50000000.0     # Operating reserve cushion ($50M baseline)
+  perceived_satisfaction: 0.75      # Baseline satisfaction index (0 to 1 scale)
+
+parameters:
+  # Observed Rates & Operational Constants
+  fare_per_trip: 2.25               # CTA standard base bus fare ($2.25)
+  operating_cost_per_vrh: 125.0     # Average operating cost per revenue hour ($/hr)
+  monthly_revenue_hours_per_bus: 312.3 # Observed VRH/VOMS
+  average_bus_capacity: 65          # Average capacity (seated + comfortable standees)
+  operating_days_per_month: 30.0
+  operating_hours_per_day: 18.0
+
+  # Delays (in months)
+  procurement_delay: 15.0           # tau_p: New vehicle delivery delay (months)
+  repair_delay: 1.0                 # tau_r: Maintenance turnaround delay (months)
+  satisfaction_adj_time: 3.0        # tau_s: Passenger perception smoothing (months)
+
+  # Behavioral & Sensitivity Parameters (Targets for Calibration)
+  service_elasticity: 0.50          # e_s: Ridership elasticity to service frequency
+  fare_elasticity: -0.40            # e_f: Short-run fare elasticity of demand
+  word_of_mouth_gain: 0.045         # g_w: Word-of-mouth referral rate (1/month)
+  passenger_churn_base: 0.05        # Base natural monthly passenger attrition rate
+  breakdown_rate: 0.040             # b_r: Probability of monthly maintenance event
+  crowding_threshold: 0.80          # lf_c: Load factor above which satisfaction drops
+  reinvestment_fraction: 0.20       # Share of surplus dedicated to capital expansion
