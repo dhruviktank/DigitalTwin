@@ -12,10 +12,16 @@ import os
 import sys
 import json
 import csv
+import importlib
 
 # Add parent directory for imports
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT_DIR)
+
+import model.transit_model as tm_module
+import route_pilot.corridor_simulator as cs_module
+importlib.reload(tm_module)
+importlib.reload(cs_module)
 
 from model.transit_model import CTABusTransitModel
 from route_pilot.corridor_simulator import CorridorSimulator
@@ -305,10 +311,11 @@ def run_streamlit_app():
         c1.metric("Corridor Run Time", f"{res['avg_corridor_runtime_min']} min", "Terminal-to-Terminal")
         c2.metric("Bus Bunching Incidents", f"{res['total_bunching_events']}", "Headway gap < 35% of planned")
         
-        total_denied = sum(st_m["total_denied"] for st_m in res["station_metrics"])
+        raw_st_metrics = res.get("station_metrics", [])
+        total_denied = sum(st_m.get("total_denied", 0) for st_m in raw_st_metrics)
         c3.metric("Platform Denied Boardings", f"{total_denied:,}", "Riders left behind due to full buses")
         
-        avg_wait = sum(st_m["avg_wait_min"] for st_m in res["station_metrics"]) / len(res["station_metrics"])
+        avg_wait = (sum(st_m.get("avg_wait_min", 0.0) for st_m in raw_st_metrics) / len(raw_st_metrics)) if raw_st_metrics else 0.0
         c4.metric("Avg Passenger Wait Time", f"{avg_wait:.1f} min", f"Planned nominal: {planned_headway/2.0:.1f} min")
 
         # Visual Plot 1: Geospatial Corridor Map (Plotly Mapbox)
@@ -368,13 +375,23 @@ def run_streamlit_app():
                 ))
 
             # Add Stations as interactive nodes
-            st_lats = [st["lat"] for st in res["station_metrics"]]
-            st_lons = [st["lon"] for st in res["station_metrics"]]
-            st_names = [st["station_name"] for st in res["station_metrics"]]
-            st_boarded = [st["total_boarded"] for st in res["station_metrics"]]
-            st_denied = [st["total_denied"] for st in res["station_metrics"]]
-            st_rates = [st["arrival_rate_per_min"] for st in res["station_metrics"]]
-            st_waits = [st["avg_wait_min"] for st in res["station_metrics"]]
+            st_metrics = res.get("station_metrics", [])
+            st_lats = [
+                st.get("lat") or corridor_sim.stations.get(st.get("station_id", 0), {}).get("lat", 41.750) 
+                for st in st_metrics
+            ]
+            st_lons = [
+                st.get("lon") or corridor_sim.stations.get(st.get("station_id", 0), {}).get("lon", -87.650) 
+                for st in st_metrics
+            ]
+            st_names = [
+                st.get("station_name") or corridor_sim.stations.get(st.get("station_id", 0), {}).get("name", "Station") 
+                for st in st_metrics
+            ]
+            st_boarded = [st.get("total_boarded", 0) for st in st_metrics]
+            st_denied = [st.get("total_denied", 0) for st in st_metrics]
+            st_rates = [st.get("arrival_rate_per_min", 1.0) for st in st_metrics]
+            st_waits = [st.get("avg_wait_min", 0.0) for st in st_metrics]
 
             node_sizes = [max(12, min(32, int(r * 1.6))) for r in st_rates]
             node_colors = [
@@ -400,7 +417,7 @@ def run_streamlit_app():
                     color=node_colors,
                     opacity=0.9
                 ),
-                text=[f"[{st['station_id']}] {st['station_name'].split('(')[0]}" for st in res["station_metrics"]],
+                text=[f"[{st.get('station_id', idx+1)}] {st.get('station_name', '').split('(')[0]}" for idx, st in enumerate(st_metrics)],
                 textposition="top right",
                 hoverinfo="text",
                 hovertext=hover_texts,
@@ -421,8 +438,12 @@ def run_streamlit_app():
         else:
             # Fallback to streamlit native map
             map_df = pd.DataFrame([
-                {"lat": s["lat"], "lon": s["lon"], "station": s["station_name"]} 
-                for s in res["station_metrics"]
+                {
+                    "lat": s.get("lat") or corridor_sim.stations.get(s.get("station_id", 0), {}).get("lat", 41.750), 
+                    "lon": s.get("lon") or corridor_sim.stations.get(s.get("station_id", 0), {}).get("lon", -87.650), 
+                    "station": s.get("station_name", "Station")
+                } 
+                for s in res.get("station_metrics", [])
             ])
             st.map(map_df, zoom=11)
 
@@ -431,7 +452,7 @@ def run_streamlit_app():
         st.caption("Parallel lines indicate regular spacing. When lines converge or touch, buses are bunched together!")
 
         traj_fig = go.Figure()
-        station_names = [st_m["station_name"] for st_m in res["station_metrics"]]
+        station_names = [st_m.get("station_name", f"Station {st_m.get('station_id')}") for st_m in res.get("station_metrics", [])]
         
         for b_id, trajectory in res["bus_trajectories"].items():
             if not trajectory:
@@ -464,9 +485,16 @@ def run_streamlit_app():
         )
         st.plotly_chart(traj_fig, use_container_width=True)
 
-        # Visual Plot 2: Station Crowding and Denied Boardings
+        # Visual Plot 3: Station Crowding and Denied Boardings
         st.write("#### 👥 Station-by-Station Boardings vs. Denied Boardings (Capacity Overflow)")
-        st_df = pd.DataFrame(res["station_metrics"])
+        st_df = pd.DataFrame([
+            {
+                "station_name": st.get("station_name") or corridor_sim.stations.get(st.get("station_id", 0), {}).get("name", f"Station {st.get('station_id')}"),
+                "total_boarded": st.get("total_boarded", 0),
+                "total_denied": st.get("total_denied", 0)
+            }
+            for st in res.get("station_metrics", [])
+        ])
 
         bar_fig = go.Figure()
         bar_fig.add_trace(go.Bar(
