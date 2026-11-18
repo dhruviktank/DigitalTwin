@@ -18,6 +18,8 @@
     {
       "id": 1,
       "name": "Ford City Mall (Terminal)",
+      "lat": 41.7508,
+      "lon": -87.7370,
       "arrival_rate_per_min": 2.0,
       "alighting_prob": 0.0,
       "is_terminal": true
@@ -25,6 +27,8 @@
     {
       "id": 2,
       "name": "79th & Pulaski",
+      "lat": 41.7497,
+      "lon": -87.7219,
       "arrival_rate_per_min": 3.5,
       "alighting_prob": 0.08,
       "is_terminal": false
@@ -32,6 +36,8 @@
     {
       "id": 3,
       "name": "79th & Kedzie",
+      "lat": 41.7498,
+      "lon": -87.7025,
       "arrival_rate_per_min": 3.0,
       "alighting_prob": 0.10,
       "is_terminal": false
@@ -39,6 +45,8 @@
     {
       "id": 4,
       "name": "79th & Western (Major Hub)",
+      "lat": 41.7499,
+      "lon": -87.6830,
       "arrival_rate_per_min": 7.5,
       "alighting_prob": 0.25,
       "is_terminal": false
@@ -46,6 +54,8 @@
     {
       "id": 5,
       "name": "79th & Ashland",
+      "lat": 41.7500,
+      "lon": -87.6635,
       "arrival_rate_per_min": 5.0,
       "alighting_prob": 0.18,
       "is_terminal": false
@@ -53,6 +63,8 @@
     {
       "id": 6,
       "name": "79th & Halsted",
+      "lat": 41.7502,
+      "lon": -87.6441,
       "arrival_rate_per_min": 6.0,
       "alighting_prob": 0.20,
       "is_terminal": false
@@ -60,6 +72,8 @@
     {
       "id": 7,
       "name": "79th & Dan Ryan (Red Line Station)",
+      "lat": 41.7504,
+      "lon": -87.6252,
       "arrival_rate_per_min": 15.0,
       "alighting_prob": 0.60,
       "is_terminal": false
@@ -67,6 +81,8 @@
     {
       "id": 8,
       "name": "79th & King Drive",
+      "lat": 41.7506,
+      "lon": -87.6145,
       "arrival_rate_per_min": 4.0,
       "alighting_prob": 0.15,
       "is_terminal": false
@@ -74,6 +90,8 @@
     {
       "id": 9,
       "name": "79th & Cottage Grove",
+      "lat": 41.7507,
+      "lon": -87.6048,
       "arrival_rate_per_min": 5.5,
       "alighting_prob": 0.22,
       "is_terminal": false
@@ -81,6 +99,8 @@
     {
       "id": 10,
       "name": "79th & Stony Island (Metra Hub)",
+      "lat": 41.7510,
+      "lon": -87.5855,
       "arrival_rate_per_min": 6.5,
       "alighting_prob": 0.35,
       "is_terminal": false
@@ -88,6 +108,8 @@
     {
       "id": 11,
       "name": "79th & South Shore / Lakefront",
+      "lat": 41.7512,
+      "lon": -87.5515,
       "arrival_rate_per_min": 0.5,
       "alighting_prob": 1.0,
       "is_terminal": true

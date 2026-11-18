@@ -226,6 +226,8 @@ class CorridorSimulator:
             station_summary.append({
                 "station_id": sid,
                 "station_name": st["name"],
+                "lat": st.get("lat", 41.750),
+                "lon": st.get("lon", -87.650),
                 "arrival_rate_per_min": stations_work[sid]["arrival_rate_per_min"],
                 "total_boarded": total_boarded_at_station[sid],
                 "total_denied": total_denied_at_station[sid],
@@ -244,6 +246,21 @@ class CorridorSimulator:
 
         avg_corridor_runtime = (sum(bus_durations) / len(bus_durations)) if bus_durations else 0.0
 
+        segment_summary = []
+        for (u, v), seg in segments_work.items():
+            segment_summary.append({
+                "from_id": u,
+                "to_id": v,
+                "from_name": self.stations[u]["name"],
+                "to_name": self.stations[v]["name"],
+                "from_lat": self.stations[u].get("lat", 41.750),
+                "from_lon": self.stations[u].get("lon", -87.650),
+                "to_lat": self.stations[v].get("lat", 41.750),
+                "to_lon": self.stations[v].get("lon", -87.650),
+                "traffic_multiplier": seg["traffic_multiplier"],
+                "base_freeflow_min": seg["base_freeflow_min"]
+            })
+
         return {
             "route_name": self.config["route_name"],
             "planned_headway_min": headway,
@@ -252,6 +269,7 @@ class CorridorSimulator:
             "total_bunching_events": len(bunching_events),
             "bunching_details": bunching_events,
             "station_metrics": station_summary,
+            "segment_metrics": segment_summary,
             "bus_trajectories": {b_id: b["trajectory"] for b_id, b in buses.items()}
         }
 
@@ -270,3 +288,4 @@ if __name__ == "__main__":
     res_congested = sim.run_simulation(traffic_overrides={(6, 7): 3.5})
     print(f"Congested Corridor Runtime: {res_congested['avg_corridor_runtime_min']} minutes")
     print(f"Bunching Events Spike: {res_congested['total_bunching_events']} events!")
+
