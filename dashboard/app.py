@@ -18,6 +18,7 @@ ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT_DIR)
 
 from model.transit_model import CTABusTransitModel
+from route_pilot.corridor_simulator import CorridorSimulator
 
 def load_data():
     csv_path = os.path.join(ROOT_DIR, "data", "clean", "cta_bus_monthly_2014_2026.csv")
@@ -79,7 +80,15 @@ def run_streamlit_app():
 
     # Sidebar Controls
     st.sidebar.header("🕹️ Twin Control Panel")
-    mode = st.sidebar.radio("View Mode", ["Historical Validation (Model vs Actual)", "Scenario Policy Lab", "Twin Architecture & CLD"])
+    mode = st.sidebar.radio(
+        "View Mode", 
+        [
+            "Historical Validation (Model vs Actual)", 
+            "Scenario Policy Lab", 
+            "Route 79 Corridor Pilot (Traffic & Station Demand)",
+            "Twin Architecture & CLD"
+        ]
+    )
 
     base_config = {
         "simulation": {"dt": 0.25, "saveper": 1.0},
@@ -243,6 +252,129 @@ def run_streamlit_app():
         fig.update_layout(height=650, hovermode="x unified", showlegend=False)
         st.plotly_chart(fig, use_container_width=True)
 
+    elif mode == "Route 79 Corridor Pilot (Traffic & Station Demand)":
+        st.subheader("🚌 Micro-Corridor Pilot: Chicago CTA Route #79 (79th Street)")
+        st.markdown(
+            """
+            This discrete-event pilot tests the two out-of-scope micro behaviors:
+            1. **Sub-Route Traffic Bottlenecks:** Congestion & traffic signal delays along specific road segments.
+            2. **Station-Specific Passenger Intensity:** High arrival rates at major transfer hubs (e.g. 79th & Dan Ryan Red Line station).
+            """
+        )
+
+        st.sidebar.subheader("🚦 Sub-Route Traffic Controls")
+        bottleneck_mult = st.sidebar.slider(
+            "Dan Ryan Bottleneck Congestion (Link 6->7)", 
+            min_value=1.0, max_value=4.0, value=2.2, step=0.2,
+            help="1.0 = Free flow, 2.2 = Normal rush hour, >3.0 = Severe traffic jam"
+        )
+        western_traffic = st.sidebar.slider(
+            "Western Ave Hub Congestion (Link 3->4)", 
+            min_value=1.0, max_value=3.0, value=1.3, step=0.1
+        )
+
+        st.sidebar.subheader("👥 Station Passenger Demand")
+        red_line_demand = st.sidebar.slider(
+            "Dan Ryan Red Line Station Arrival Rate (pax/min)", 
+            min_value=3.0, max_value=25.0, value=15.0, step=1.0,
+            help="High-volume rapid transit transfer hub"
+        )
+        planned_headway = st.sidebar.slider(
+            "Planned Bus Dispatch Headway (minutes)", 
+            min_value=3.0, max_value=12.0, value=6.0, step=0.5
+        )
+
+        # Run corridor simulation
+        corridor_sim = CorridorSimulator()
+        traffic_overrides = {
+            (6, 7): bottleneck_mult,
+            (3, 4): western_traffic
+        }
+        demand_overrides = {
+            7: red_line_demand
+        }
+
+        res = corridor_sim.run_simulation(
+            traffic_overrides=traffic_overrides,
+            demand_overrides=demand_overrides,
+            headway_min=planned_headway
+        )
+
+        # Top Summary Metrics
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric("Corridor Run Time", f"{res['avg_corridor_runtime_min']} min", "Terminal-to-Terminal")
+        c2.metric("Bus Bunching Incidents", f"{res['total_bunching_events']}", "Headway gap < 35% of planned")
+        
+        total_denied = sum(st_m["total_denied"] for st_m in res["station_metrics"])
+        c3.metric("Platform Denied Boardings", f"{total_denied:,}", "Riders left behind due to full buses")
+        
+        avg_wait = sum(st_m["avg_wait_min"] for st_m in res["station_metrics"]) / len(res["station_metrics"])
+        c4.metric("Avg Passenger Wait Time", f"{avg_wait:.1f} min", f"Planned nominal: {planned_headway/2.0:.1f} min")
+
+        # Visual Plot 1: Time-Space Trajectory (The classic transit diagram to show bus bunching)
+        st.write("#### 🗺️ Time-Space Trajectory Diagram (Bus Bunching Visualization)")
+        st.caption("Parallel lines indicate regular spacing. When lines converge or touch, buses are bunched together!")
+
+        traj_fig = go.Figure()
+        station_names = [st_m["station_name"] for st_m in res["station_metrics"]]
+        
+        for b_id, trajectory in res["bus_trajectories"].items():
+            if not trajectory:
+                continue
+            times = [pt["arrival_time"] for pt in trajectory]
+            s_indices = [pt["station_id"] for pt in trajectory]
+            
+            traj_fig.add_trace(go.Scatter(
+                x=times,
+                y=s_indices,
+                mode="lines+markers",
+                name=f"Bus #{b_id}",
+                line=dict(width=1.8),
+                marker=dict(size=4),
+                hovertemplate="Bus #%{text}<br>Time: %{x:.1f} min<br>Station: %{y}<extra></extra>",
+                text=[str(b_id)] * len(times)
+            ))
+
+        traj_fig.update_layout(
+            height=500,
+            xaxis_title="Simulation Time Elapsed (Minutes)",
+            yaxis=dict(
+                tickmode="array",
+                tickvals=list(range(1, len(station_names) + 1)),
+                ticktext=station_names,
+                title="Corridor Stations (West -> East)"
+            ),
+            hovermode="closest",
+            showlegend=False
+        )
+        st.plotly_chart(traj_fig, use_container_width=True)
+
+        # Visual Plot 2: Station Crowding and Denied Boardings
+        st.write("#### 👥 Station-by-Station Boardings vs. Denied Boardings (Capacity Overflow)")
+        st_df = pd.DataFrame(res["station_metrics"])
+
+        bar_fig = go.Figure()
+        bar_fig.add_trace(go.Bar(
+            x=st_df["station_name"],
+            y=st_df["total_boarded"],
+            name="Boarded Passengers",
+            marker_color="#2ca02c"
+        ))
+        bar_fig.add_trace(go.Bar(
+            x=st_df["station_name"],
+            y=st_df["total_denied"],
+            name="Denied Boardings (Platform Overflow)",
+            marker_color="#d62728"
+        ))
+        bar_fig.update_layout(
+            barmode="stack",
+            xaxis_tickangle=-30,
+            yaxis_title="Total Passengers",
+            height=400,
+            hovermode="x unified"
+        )
+        st.plotly_chart(bar_fig, use_container_width=True)
+
     else:
         st.subheader("🔄 System Dynamics Causal Architecture")
         st.markdown(
@@ -263,3 +395,4 @@ if __name__ == "__main__":
         print("Streamlit or Plotly not installed in this environment.")
         print("To launch the dashboard, install dependencies: pip install streamlit plotly pandas")
         print("Then run: streamlit run dashboard/app.py")
+

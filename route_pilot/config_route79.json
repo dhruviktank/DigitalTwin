@@ -1,0 +1,169 @@
+{
+  "route_id": "79",
+  "route_name": "79th Street Corridor (Eastbound)",
+  "dispatch": {
+    "planned_headway_min": 6.0,
+    "simulation_duration_min": 180.0,
+    "bus_capacity": 65,
+    "total_buses_dispatched": 25
+  },
+  "operational_rates": {
+    "door_open_close_sec": 4.0,
+    "boarding_sec_per_passenger": 2.5,
+    "alighting_sec_per_passenger": 1.5,
+    "signal_cycle_sec": 75.0,
+    "signal_red_prob": 0.55
+  },
+  "stations": [
+    {
+      "id": 1,
+      "name": "Ford City Mall (Terminal)",
+      "arrival_rate_per_min": 2.0,
+      "alighting_prob": 0.0,
+      "is_terminal": true
+    },
+    {
+      "id": 2,
+      "name": "79th & Pulaski",
+      "arrival_rate_per_min": 3.5,
+      "alighting_prob": 0.08,
+      "is_terminal": false
+    },
+    {
+      "id": 3,
+      "name": "79th & Kedzie",
+      "arrival_rate_per_min": 3.0,
+      "alighting_prob": 0.10,
+      "is_terminal": false
+    },
+    {
+      "id": 4,
+      "name": "79th & Western (Major Hub)",
+      "arrival_rate_per_min": 7.5,
+      "alighting_prob": 0.25,
+      "is_terminal": false
+    },
+    {
+      "id": 5,
+      "name": "79th & Ashland",
+      "arrival_rate_per_min": 5.0,
+      "alighting_prob": 0.18,
+      "is_terminal": false
+    },
+    {
+      "id": 6,
+      "name": "79th & Halsted",
+      "arrival_rate_per_min": 6.0,
+      "alighting_prob": 0.20,
+      "is_terminal": false
+    },
+    {
+      "id": 7,
+      "name": "79th & Dan Ryan (Red Line Station)",
+      "arrival_rate_per_min": 15.0,
+      "alighting_prob": 0.60,
+      "is_terminal": false
+    },
+    {
+      "id": 8,
+      "name": "79th & King Drive",
+      "arrival_rate_per_min": 4.0,
+      "alighting_prob": 0.15,
+      "is_terminal": false
+    },
+    {
+      "id": 9,
+      "name": "79th & Cottage Grove",
+      "arrival_rate_per_min": 5.5,
+      "alighting_prob": 0.22,
+      "is_terminal": false
+    },
+    {
+      "id": 10,
+      "name": "79th & Stony Island (Metra Hub)",
+      "arrival_rate_per_min": 6.5,
+      "alighting_prob": 0.35,
+      "is_terminal": false
+    },
+    {
+      "id": 11,
+      "name": "79th & South Shore / Lakefront",
+      "arrival_rate_per_min": 0.5,
+      "alighting_prob": 1.0,
+      "is_terminal": true
+    }
+  ],
+  "road_segments": [
+    {
+      "from_station_id": 1,
+      "to_station_id": 2,
+      "base_freeflow_min": 4.0,
+      "traffic_multiplier": 1.0,
+      "traffic_signals": 2
+    },
+    {
+      "from_station_id": 2,
+      "to_station_id": 3,
+      "base_freeflow_min": 3.5,
+      "traffic_multiplier": 1.1,
+      "traffic_signals": 2
+    },
+    {
+      "from_station_id": 3,
+      "to_station_id": 4,
+      "base_freeflow_min": 3.5,
+      "traffic_multiplier": 1.3,
+      "traffic_signals": 3
+    },
+    {
+      "from_station_id": 4,
+      "to_station_id": 5,
+      "base_freeflow_min": 4.0,
+      "traffic_multiplier": 1.4,
+      "traffic_signals": 3
+    },
+    {
+      "from_station_id": 5,
+      "to_station_id": 6,
+      "base_freeflow_min": 3.0,
+      "traffic_multiplier": 1.5,
+      "traffic_signals": 3
+    },
+    {
+      "from_station_id": 6,
+      "to_station_id": 7,
+      "base_freeflow_min": 4.5,
+      "traffic_multiplier": 2.2,
+      "traffic_signals": 5,
+      "notes": "Expressway bottleneck link (Dan Ryan ramps)"
+    },
+    {
+      "from_station_id": 7,
+      "to_station_id": 8,
+      "base_freeflow_min": 3.5,
+      "traffic_multiplier": 1.3,
+      "traffic_signals": 2
+    },
+    {
+      "from_station_id": 8,
+      "to_station_id": 9,
+      "base_freeflow_min": 3.0,
+      "traffic_multiplier": 1.2,
+      "traffic_signals": 2
+    },
+    {
+      "from_station_id": 9,
+      "to_station_id": 10,
+      "base_freeflow_min": 3.5,
+      "traffic_multiplier": 1.4,
+      "traffic_signals": 3
+    },
+    {
+      "from_station_id": 10,
+      "to_station_id": 11,
+      "base_freeflow_min": 4.0,
+      "traffic_multiplier": 1.1,
+      "traffic_signals": 2
+    }
+  ]
+}
