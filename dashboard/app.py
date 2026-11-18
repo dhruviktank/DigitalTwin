@@ -317,8 +317,29 @@ def run_streamlit_app():
 
         map_fig = go.Figure()
 
+        # Safe extraction of segment_metrics with fallback
+        segment_metrics = res.get("segment_metrics")
+        if not segment_metrics:
+            segment_metrics = []
+            for (u, v), seg in corridor_sim.segments.items():
+                u_st = corridor_sim.stations.get(u, {})
+                v_st = corridor_sim.stations.get(v, {})
+                t_mult = traffic_overrides.get((u, v), seg.get("traffic_multiplier", 1.0))
+                segment_metrics.append({
+                    "from_id": u,
+                    "to_id": v,
+                    "from_name": u_st.get("name", f"Station {u}"),
+                    "to_name": v_st.get("name", f"Station {v}"),
+                    "from_lat": u_st.get("lat", 41.750),
+                    "from_lon": u_st.get("lon", -87.650),
+                    "to_lat": v_st.get("lat", 41.750),
+                    "to_lon": v_st.get("lon", -87.650),
+                    "traffic_multiplier": t_mult,
+                    "base_freeflow_min": seg.get("base_freeflow_min", 4.0)
+                })
+
         # Add Road Segments as colored lines
-        for seg in res["segment_metrics"]:
+        for seg in segment_metrics:
             t_mult = seg["traffic_multiplier"]
             if t_mult <= 1.15:
                 line_color = "#2ecc71" # Green
