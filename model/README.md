@@ -22,3 +22,4 @@ This directory houses the mathematical formulation and simulation logic of the U
      stocks = model.run()
      ```
    - Because PySD can occasionally face C-extension or syntax differences across Vensim versions, `transit_model.py` provides a drop-in pure Python alternative that guarantees exact synchronization with empirical data.
+

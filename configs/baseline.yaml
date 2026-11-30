@@ -39,3 +39,4 @@ parameters:
   breakdown_rate: 0.040             # b_r: Probability of monthly maintenance event
   crowding_threshold: 0.80          # lf_c: Load factor above which satisfaction drops
   reinvestment_fraction: 0.20       # Share of surplus dedicated to capital expansion
+

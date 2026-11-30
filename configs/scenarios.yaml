@@ -2,54 +2,65 @@
 scenarios:
   baseline:
     name: "Baseline Business As Usual (BAU)"
-    description: "Standard operating policy maintaining current fare, replacement schedule, and service frequency."
+    description: "Status quo operating policy maintaining $2.25 base fare, standard vehicle replacement cycle, and existing maintenance throughput."
     overrides: {}
 
   S1_fleet_expansion:
     name: "Policy S1: Aggressive Fleet & Frequency Expansion"
-    description: "Increase capital procurement budget to expand fleet by 15%, aiming to reduce headways and passenger crowding."
+    description: "Dedicate higher surplus share (35%) to vehicle capital orders, adding 50 initial bus orders to increase service density and compress headways."
     overrides:
       reinvestment_fraction: 0.35
       buses_on_order_boost: 50.0
 
   S2_headway_optimization:
     name: "Policy S2: Headway Optimization & Service Level Boost"
-    description: "Shift vehicle scheduling to increase service hours per bus during peak congestion, improving frequency."
+    description: "Increase vehicle revenue hours per bus by ~9% (from 312 to 340 hrs/month), paying slight overtime wage premium ($132/VRH) to improve peak frequency."
     overrides:
       monthly_revenue_hours_per_bus: 340.0
-      operating_cost_per_vrh: 132.0 # Slight overtime wage premium
+      operating_cost_per_vrh: 132.0
 
   S3_fare_restructuring:
     name: "Policy S3: Targeted Fare Reduction & Subsidy Model"
-    description: "Reduce average fare by 20% to stimulate ridership recovery, supported by municipal operational subsidy."
+    description: "Lower base fare by 20% (to $1.80) to stimulate price-elastic demand, backed by an additional $8M/month municipal operational subsidy."
     overrides:
       fare_per_trip: 1.80
-      operational_subsidy_per_month: 8000000.0
+      operational_subsidy_per_month: 33000000.0  # $25M baseline + $8M expansion subsidy
 
   S4_maintenance_resilience:
     name: "Policy S4: Proactive Maintenance & Fast Turnaround"
-    description: "Invest in depot maintenance capacity, cutting repair turnaround delay in half and reducing breakdowns."
+    description: "Invest in depot diagnostic tooling and maintenance staff, cutting repair turnaround delay in half (1.0 to 0.5 months) and reducing failure rates."
     overrides:
       repair_delay: 0.50
       breakdown_rate: 0.025
       operating_cost_per_vrh: 130.0
 
+  S5_combined_policy:
+    name: "Policy S5: Integrated Strategic Policy Mix (Recommended)"
+    description: "Balanced policy combining accelerated depot turnaround (tau_r = 0.6 mo), optimized frequency (325 hrs/bus), modest fare reduction ($2.00), and reinvestment."
+    overrides:
+      repair_delay: 0.60
+      breakdown_rate: 0.026
+      monthly_revenue_hours_per_bus: 328.0
+      fare_per_trip: 2.00
+      reinvestment_fraction: 0.28
+      operational_subsidy_per_month: 28000000.0
+
 stress_tests:
   fuel_shock:
-    name: "Stress Test: 35% Operating Cost Surge (Fuel/Energy Crisis)"
-    description: "Exogenous 35% inflation spike in energy and maintenance operating costs."
+    name: "Stress Test A: 35% Operating Cost Surge (Fuel/Energy Crisis)"
+    description: "Exogenous 35% inflation spike in fuel, power, and vehicle parts operating costs ($168.75 per VRH)."
     overrides:
       operating_cost_per_vrh: 168.75
 
   demand_shock:
-    name: "Stress Test: Severe Demand Shock (-40% Exogenous Drop)"
-    description: "External shock (e.g. remote work shift or epidemic) causing 40% immediate passenger attrition."
+    name: "Stress Test B: Severe Demand Collapse (-40% Exogenous Shock)"
+    description: "Severe economic dislocation or epidemic causing 40% immediate passenger attrition."
     overrides:
-      passenger_attrition_multiplier: 1.40
+      passenger_churn_base: 0.085
 
   subsidy_freeze:
-    name: "Stress Test: Subsidy Cut & Financial Reserve Depletion"
-    description: "Zero external municipal subsidy combined with strict balanced-budget requirement."
+    name: "Stress Test C: Municipal Subsidy Freeze ($0 Public Assistance)"
+    description: "Zero external municipal subsidy combined with strict cash reserve drawdown."
     overrides:
       operational_subsidy_per_month: 0.0
       reinvestment_fraction: 0.05

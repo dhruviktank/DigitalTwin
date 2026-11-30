@@ -5,10 +5,14 @@ __pycache__/
 .venv/
 venv/
 env/
-
+Material/
+submission/
 # Mac
 .DS_Store
 
 # Temporary & Data
 *.log
 .pytest_cache/
+
+*.pdf
+*.zip
